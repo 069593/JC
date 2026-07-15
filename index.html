@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>津诚电竞 - 板载电竞</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1a1a1a;
+    --border: #252525;
+    --text: #e0e0e0;
+    --text2: #888;
+    --accent: #00d4ff;
+    --accent2: #ff6b00;
+    --delta: #4caf50;
+    --delta2: #2e7d32;
+    --cs: #ff9800;
+    --cs2: #e65100;
+    --danger: #f44336;
+    --gold: #ffd700;
+    --star: #ffc107;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Rajdhani', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 粒子背景 */
+  #particles {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+  }
+
+  /* 头部导航 */
+  .header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-icon {
+    width: 42px; height: 42px;
+    border-radius: 8px; overflow: hidden;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 16px rgba(0,212,255,0.3);
+  }
+  .logo-icon img { width: 100%; height: 100%; object-fit: cover; }
+  .logo-text {
+    font-size: 24px; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+  }
+  .nav { display: flex; gap: 4px; }
+  .nav-btn {
+    background: none; border: none; color: var(--text2);
+    font-family: inherit; font-size: 16px; font-weight: 600;
+    padding: 8px 20px; cursor: pointer; border-radius: 6px;
+    transition: all 0.25s; letter-spacing: 1px;
+    position: relative;
+  }
+  .nav-btn:hover { color: var(--text); background: var(--surface2); }
+  .nav-btn.active {
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+  .nav-btn.active::after {
+    content: ''; position: absolute; bottom: -2px; left: 20%; right: 20%;
+    height: 2px; background: var(--accent);
+    border-radius: 1px;
+  }
+
+  /* 主体 */
+  .main {
+    position: relative; z-index: 1;
+    padding-top: 88px; padding-bottom: 60px;
+    max-width: 1200px; margin: 0 auto; padding-left: 24px; padding-right: 24px;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 老板信息卡片 */
+  .boss-card {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 1px solid #2a2a4a;
+    border-radius: 16px; padding: 32px;
+    display: flex; align-items: center; gap: 28px;
+    margin-bottom: 32px;
+    position: relative; overflow: hidden;
+  }
+  .boss-card::before {
+    content: ''; position: absolute; top: -50%; right: -10%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(0,212,255,0.08), transparent);
+    border-radius: 50%;
+  }
+  .boss-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    overflow: hidden; flex-shrink: 0;
+    border: 3px solid var(--accent);
+    box-shadow: 0 0 24px rgba(0,212,255,0.4);
+    z-index: 1;
+  }
+  .boss-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .boss-info { z-index: 1; }
+  .boss-name {
+    font-size: 28px; font-weight: 700; color: #fff;
+    letter-spacing: 2px;
+  }
+  .boss-tag {
+    font-size: 13px; color: var(--accent); margin-top: 4px;
+    letter-spacing: 1px;
+  }
+  .boss-badge {
+    margin-left: auto; z-index: 1;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 24px; padding: 8px 20px;
+    color: var(--accent); font-weight: 600; font-size: 14px;
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+
+  /* 分区标题 */
+  .section-title {
+    font-size: 28px; font-weight: 700; margin-bottom: 24px;
+    letter-spacing: 2px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-title .icon { font-size: 32px; }
+
+  /* 游戏Tab */
+  .game-tabs { display: flex; gap: 12px; margin-bottom: 28px; }
+  .game-tab {
+    flex: 1; max-width: 240px;
+    padding: 16px 24px; border-radius: 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700;
+    cursor: pointer; border: 2px solid var(--border);
+    background: var(--surface); color: var(--text2);
+    transition: all 0.3s; letter-spacing: 2px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .game-tab:hover { border-color: var(--text2); color: var(--text); }
+  .game-tab.active { color: #fff; }
+  .game-tab.delta.active {
+    border-color: var(--delta); background: rgba(76,175,80,0.1);
+    box-shadow: 0 0 20px rgba(76,175,80,0.2);
+  }
+  .game-tab.cs.active {
+    border-color: var(--cs); background: rgba(255,152,0,0.1);
+    box-shadow: 0 0 20px rgba(255,152,0,0.2);
+  }
+  .game-tab-icon { width: 36px; height: 36px; }
+
+  .game-content { display: none; }
+  .game-content.active { display: block; animation: fadeUp 0.35s ease; }
+
+  /* 价格卡片 */
+  .price-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .price-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px;
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .price-card:hover { transform: translateY(-4px); }
+  .price-card.delta-card:hover {
+    border-color: var(--delta2); box-shadow: 0 8px 32px rgba(76,175,80,0.15);
+  }
+  .price-card.cs-card:hover {
+    border-color: rgba(255,152,0,0.5); box-shadow: 0 8px 32px rgba(255,152,0,0.15);
+  }
+  .price-card .card-badge {
+    position: absolute; top: 12px; right: 12px;
+    font-size: 11px; padding: 3px 10px; border-radius: 10px;
+    font-weight: 600; letter-spacing: 1px;
+  }
+  .badge-hot {
+    background: rgba(244,67,54,0.15); color: #f44336; border: 1px solid rgba(244,67,54,0.3);
+  }
+  .badge-new {
+    background: rgba(0,212,255,0.15); color: var(--accent); border: 1px solid rgba(0,212,255,0.3);
+  }
+  .card-icon { font-size: 40px; margin-bottom: 12px; }
+  .card-title {
+    font-size: 20px; font-weight: 700; color: #fff;
+    margin-bottom: 4px; letter-spacing: 1px;
+  }
+  .card-desc {
+    font-size: 13px; color: var(--text2); margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+  .card-price {
+    font-size: 32px; font-weight: 700; letter-spacing: 1px;
+  }
+  .card-price .unit { font-size: 14px; color: var(--text2); }
+  .card-price.delta-price { color: var(--delta); }
+  .card-price.cs-price { color: var(--cs); }
+  .card-btn {
+    display: block; width: 100%; margin-top: 16px;
+    padding: 10px; border-radius: 8px; border: none;
+    font-family: inherit; font-size: 15px; font-weight: 600;
+    cursor: pointer; letter-spacing: 1px;
+    transition: all 0.25s;
+  }
+  .card-btn.delta-btn {
+    background: rgba(76,175,80,0.15); color: var(--delta);
+    border: 1px solid rgba(76,175,80,0.3);
+  }
+  .card-btn.delta-btn:hover {
+    background: var(--delta); color: #000;
+    box-shadow: 0 4px 16px rgba(76,175,80,0.4);
+  }
+  .card-btn.cs-btn {
+    background: rgba(255,152,0,0.15); color: var(--cs);
+    border: 1px solid rgba(255,152,0,0.3);
+  }
+  .card-btn.cs-btn:hover {
+    background: var(--cs); color: #000;
+    box-shadow: 0 4px 16px rgba(255,152,0,0.4);
+  }
+
+  /* 固定单特殊样式 */
+  .fixed-card {
+    background: linear-gradient(135deg, #1a1a1a, #1a2a1a);
+    border: 1px solid #2a3a2a;
+  }
+  .fixed-card:hover { border-color: var(--delta); }
+  .fixed-info { display: flex; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+  .fixed-price-tag { font-size: 28px; font-weight: 700; color: var(--delta); }
+  .fixed-guarantee { font-size: 14px; color: #ccc; font-weight: 600; }
+
+  /* 报名区域 */
+  .register-area {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  }
+  @media (max-width: 768px) { .register-area { grid-template-columns: 1fr; } }
+  .register-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px;
+    text-align: center; transition: all 0.3s;
+  }
+  .register-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 40px rgba(0,212,255,0.1);
+  }
+  .register-icon { font-size: 56px; margin-bottom: 16px; }
+  .register-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .register-fee {
+    font-size: 36px; font-weight: 700; color: var(--accent);
+    margin-bottom: 4px; letter-spacing: 1px;
+  }
+  .register-fee .unit { font-size: 16px; color: var(--text2); }
+  .register-note { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+  .register-btn {
+    display: inline-block; padding: 12px 40px;
+    border-radius: 8px; border: 2px solid var(--accent);
+    background: rgba(0,212,255,0.1); color: var(--accent);
+    font-family: inherit; font-size: 16px; font-weight: 700;
+    cursor: pointer; letter-spacing: 2px;
+    transition: all 0.3s;
+  }
+  .register-btn:hover {
+    background: var(--accent); color: #000;
+    box-shadow: 0 4px 20px rgba(0,212,255,0.4);
+  }
+
+  /* 表单弹窗 */
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.75); z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px; width: 90%; max-width: 460px;
+    animation: fadeUp 0.3s ease;
+  }
+  .modal-title {
+    font-size: 22px; font-weight: 700; color: #fff;
+    margin-bottom: 20px; letter-spacing: 1px;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block; font-size: 13px; color: var(--text2);
+    margin-bottom: 6px; font-weight: 600; letter-spacing: 1px;
+  }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: 10px 14px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text);
+    font-family: inherit; font-size: 15px;
+    transition: border-color 0.25s;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .form-group textarea { resize: vertical; min-height: 100px; }
+  .modal-actions { display: flex; gap: 12px; margin-top: 24px; }
+  .btn-primary, .btn-secondary {
+    flex: 1; padding: 12px; border-radius: 8px;
+    font-family: inherit; font-size: 15px; font-weight: 600;
+    cursor: pointer; letter-spacing: 1px;
+    border: none; transition: all 0.25s;
+  }
+  .btn-primary {
+    background: var(--accent); color: #000;
+  }
+  .btn-primary:hover { box-shadow: 0 4px 16px rgba(0,212,255,0.4); }
+  .btn-secondary {
+    background: var(--surface); color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { color: var(--text); border-color: var(--text2); }
+
+  /* 投诉区 */
+  .complaint-form {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px; max-width: 700px;
+  }
+  .complaint-form .form-group label { color: var(--cs); }
+
+  /* Toast */
+  .toast {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    z-index: 300; padding: 12px 28px; border-radius: 8px;
+    font-weight: 600; letter-spacing: 1px;
+    animation: fadeUp 0.3s ease;
+    pointer-events: none;
+  }
+  .toast.success { background: #1b5e20; color: #a5d6a7; border: 1px solid #2e7d32; }
+  .toast.error { background: #b71c1c; color: #ef9a9a; border: 1px solid #c62828; }
+
+  /* 响应式 */
+  @media (max-width: 768px) {
+    .header { padding: 0 12px; }
+    .logo-text { font-size: 18px; }
+    .nav-btn { padding: 6px 12px; font-size: 14px; }
+    .boss-card { flex-direction: column; text-align: center; padding: 20px; }
+    .boss-badge { margin-left: 0; }
+    .price-grid { grid-template-columns: 1fr; }
+    .game-tabs { flex-direction: column; }
+    .game-tab { max-width: 100%; }
+    .main { padding-top: 80px; padding-left: 12px; padding-right: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- 头部 -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon"><img src="jincheng.jpg" alt="津诚"></div>
+    <span class="logo-text">津诚电竞</span>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" data-section="order">点单</button>
+    <button class="nav-btn" data-section="register">报名</button>
+    <button class="nav-btn" data-section="complaint">投诉</button>
+  </nav>
+</header>
+
+<!-- 主体 -->
+<main class="main">
+
+  <!-- 老板卡片 -->
+  <div class="boss-card">
+    <div class="boss-avatar"><img src="jincheng.jpg" alt="津诚"></div>
+    <div class="boss-info">
+      <div class="boss-name">津诚</div>
+      <div class="boss-tag">板载电竞 · 创始人</div>
+    </div>
+    <div class="boss-badge">板载电竞</div>
+  </div>
+
+  <!-- ========== 点单区 ========== -->
+  <section class="section active" id="section-order">
+    <div class="section-title">
+      <span class="icon">🎮</span> 点单中心
+    </div>
+
+    <!-- 游戏Tab -->
+    <div class="game-tabs">
+      <button class="game-tab delta active" data-game="delta">
+        <svg class="game-tab-icon" viewBox="0 0 48 48" fill="none">
+          <rect width="48" height="48" rx="8" fill="#1b5e20"/>
+          <path d="M14 30 L24 8 L34 30" stroke="#4caf50" stroke-width="2.5" fill="none"/>
+          <line x1="24" y1="14" x2="24" y2="26" stroke="#4caf50" stroke-width="2"/>
+          <circle cx="24" cy="16" r="4" fill="#4caf50"/>
+        </svg>
+        三角洲行动
+      </button>
+      <button class="game-tab cs" data-game="cs">
+        <svg class="game-tab-icon" viewBox="0 0 48 48" fill="none">
+          <rect width="48" height="48" rx="8" fill="#e65100"/>
+          <text x="24" y="30" text-anchor="middle" font-size="20" font-weight="900" fill="#ff9800" font-family="Arial">CS2</text>
+        </svg>
+        CS2
+      </button>
+    </div>
+
+    <!-- 三角洲内容 -->
+    <div class="game-content active" id="content-delta">
+      <div class="price-grid">
+        <div class="price-card delta-card">
+          <div class="card-badge badge-new">推荐</div>
+          <div class="card-icon">⭐</div>
+          <div class="card-title">明星</div>
+          <div class="card-desc">顶级选手 · 实力带你飞</div>
+          <div class="card-price delta-price">200<span class="unit">/h</span></div>
+          <button class="card-btn delta-btn" onclick="order('三角洲-明星', 200)">立即点单</button>
+        </div>
+        <div class="price-card delta-card">
+          <div class="card-icon">🎓</div>
+          <div class="card-title">大专</div>
+          <div class="card-desc">高校精英 · 稳扎稳打</div>
+          <div class="card-price delta-price">100<span class="unit">/h</span></div>
+          <button class="card-btn delta-btn" onclick="order('三角洲-大专', 100)">立即点单</button>
+        </div>
+        <div class="price-card delta-card">
+          <div class="card-icon">🤝</div>
+          <div class="card-title">陪陪</div>
+          <div class="card-desc">快乐陪伴 · 轻松上分</div>
+          <div class="card-price delta-price">50<span class="unit">/h</span></div>
+          <button class="card-btn delta-btn" onclick="order('三角洲-陪陪', 50)">立即点单</button>
+        </div>
+        <div class="price-card delta-card fixed-card">
+          <div class="card-badge badge-hot">热门</div>
+          <div class="card-icon">🎯</div>
+          <div class="card-title">固定单 A</div>
+          <div class="card-desc">保证收益 · 稳妥出货</div>
+          <div class="fixed-info">
+            <span class="fixed-price-tag">188</span>
+            <span class="fixed-guarantee">保 788w</span>
+          </div>
+          <button class="card-btn delta-btn" onclick="order('三角洲-固定单A 188保788w', 188)">立即点单</button>
+        </div>
+        <div class="price-card delta-card fixed-card">
+          <div class="card-icon">🎯</div>
+          <div class="card-title">固定单 B</div>
+          <div class="card-desc">经济实惠 · 稳稳收益</div>
+          <div class="fixed-info">
+            <span class="fixed-price-tag">88</span>
+            <span class="fixed-guarantee">保 488w</span>
+          </div>
+          <button class="card-btn delta-btn" onclick="order('三角洲-固定单B 88保488w', 88)">立即点单</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CS内容 -->
+    <div class="game-content" id="content-cs">
+      <div class="price-grid">
+        <div class="price-card cs-card">
+          <div class="card-badge badge-hot">热门</div>
+          <div class="card-icon">👑</div>
+          <div class="card-title">魔王</div>
+          <div class="card-desc">CS2魔王段位 · 统治战场</div>
+          <div class="card-price cs-price">面议<span class="unit"></span></div>
+          <button class="card-btn cs-btn" onclick="order('CS2-魔王', 0)">咨询点单</button>
+        </div>
+        <div class="price-card cs-card">
+          <div class="card-icon">🤝</div>
+          <div class="card-title">陪陪</div>
+          <div class="card-desc">欢乐开黑 · 轻松竞技</div>
+          <div class="card-price cs-price">面议<span class="unit"></span></div>
+          <button class="card-btn cs-btn" onclick="order('CS2-陪陪', 0)">咨询点单</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 报名区 ========== -->
+  <section class="section" id="section-register">
+    <div class="section-title">
+      <span class="icon">📋</span> 选手报名
+    </div>
+    <div class="register-area">
+      <div class="register-card">
+        <div class="register-icon">⭐</div>
+        <div class="register-title">明星选手</div>
+        <div class="register-note">技术顶尖 · 分段领先 · 有带队能力</div>
+        <div class="register-fee">20<span class="unit"> 报名费</span></div>
+        <button class="register-btn" onclick="openRegister('明星')">立即报名</button>
+      </div>
+      <div class="register-card">
+        <div class="register-icon">🎓</div>
+        <div class="register-title">大专选手</div>
+        <div class="register-note">有基础技术 · 能稳定发挥</div>
+        <div class="register-fee">20<span class="unit"> 报名费</span></div>
+        <button class="register-btn" onclick="openRegister('大专')">立即报名</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 投诉区 ========== -->
+  <section class="section" id="section-complaint">
+    <div class="section-title">
+      <span class="icon">📢</span> 投诉建议
+    </div>
+    <div class="complaint-form">
+      <div class="form-group">
+        <label>投诉类型</label>
+        <select id="complaint-type">
+          <option value="">请选择投诉类型</option>
+          <option>服务质量问题</option>
+          <option>选手态度问题</option>
+          <option>退款纠纷</option>
+          <option>其他问题</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>订单编号（如有）</label>
+        <input type="text" id="complaint-order" placeholder="请输入订单编号">
+      </div>
+      <div class="form-group">
+        <label>联系方式</label>
+        <input type="text" id="complaint-contact" placeholder="请输入微信号/手机号">
+      </div>
+      <div class="form-group">
+        <label>投诉描述</label>
+        <textarea id="complaint-desc" placeholder="请详细描述您遇到的问题..."></textarea>
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="submitComplaint()">提交投诉</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- 点单弹窗 -->
+<div class="modal-overlay" id="order-modal" style="display:none;">
+  <div class="modal">
+    <div class="modal-title">确认点单</div>
+    <div id="order-info" style="margin-bottom:16px; color:var(--text2);"></div>
+    <div class="form-group">
+      <label>游戏ID</label>
+      <input type="text" id="order-game-id" placeholder="请输入您的游戏ID">
+    </div>
+    <div class="form-group">
+      <label>联系方式</label>
+      <input type="text" id="order-contact" placeholder="请输入微信号/手机号">
+    </div>
+    <div class="form-group">
+      <label>备注</label>
+      <textarea id="order-note" placeholder="有什么特殊要求吗？"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('order-modal')">取消</button>
+      <button class="btn-primary" onclick="submitOrder()">确认下单</button>
+    </div>
+  </div>
+</div>
+
+<!-- 报名弹窗 -->
+<div class="modal-overlay" id="register-modal" style="display:none;">
+  <div class="modal">
+    <div class="modal-title" id="register-modal-title">选手报名</div>
+    <div class="form-group">
+      <label>姓名</label>
+      <input type="text" id="reg-name" placeholder="请输入您的姓名">
+    </div>
+    <div class="form-group">
+      <label>游戏ID</label>
+      <input type="text" id="reg-game-id" placeholder="请输入您的游戏ID">
+    </div>
+    <div class="form-group">
+      <label>联系方式</label>
+      <input type="text" id="reg-contact" placeholder="请输入微信号/手机号">
+    </div>
+    <div class="form-group">
+      <label>段位/水平描述</label>
+      <textarea id="reg-skill" placeholder="请描述您的技术水平、段位等..."></textarea>
+    </div>
+    <div style="color:var(--accent); font-size:14px; margin-bottom:8px;">
+      报名费：<strong>20元</strong>（提交后请联系客服支付）
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('register-modal')">取消</button>
+      <button class="btn-primary" onclick="submitRegister()">确认报名</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 粒子背景 =====
+(function(){
+  const c = document.getElementById('particles');
+  const ctx = c.getContext('2d');
+  let w, h, particles = [];
+
+  function resize() {
+    w = c.width = window.innerWidth;
+    h = c.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor() {
+      this.reset();
+      this.y = Math.random() * h;
+    }
+    reset() {
+      this.x = Math.random() * w;
+      this.y = -10;
+      this.size = Math.random() * 1.5 + 0.5;
+      this.speed = Math.random() * 0.6 + 0.2;
+      this.opacity = Math.random() * 0.5 + 0.1;
+    }
+    update() {
+      this.y += this.speed;
+      if (this.y > h + 10) { this.reset(); this.y = -10; }
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,212,255,${this.opacity})`;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+  function animate() {
+    ctx.clearRect(0, 0, w, h);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ===== 导航切换 =====
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + btn.dataset.section).classList.add('active');
+  });
+});
+
+// ===== 游戏Tab切换 =====
+document.querySelectorAll('.game-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.game-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.game-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('content-' + tab.dataset.game).classList.add('active');
+  });
+});
+
+// ===== 点单功能 =====
+let currentOrder = { name: '', price: 0 };
+function order(name, price) {
+  currentOrder = { name, price };
+  document.getElementById('order-info').innerHTML = `
+    服务：<strong>${name}</strong><br>
+    ${price > 0 ? '价格：<strong>' + price + '元/小时</strong>' : '价格：<strong>面议</strong>'}
+  `;
+  document.getElementById('order-modal').style.display = 'flex';
+}
+
+function submitOrder() {
+  const gameId = document.getElementById('order-game-id').value.trim();
+  const contact = document.getElementById('order-contact').value.trim();
+  if (!gameId || !contact) {
+    showToast('请填写游戏ID和联系方式', 'error'); return;
+  }
+  showToast('下单成功！客服将尽快联系您 🎉', 'success');
+  closeModal('order-modal');
+  document.getElementById('order-game-id').value = '';
+  document.getElementById('order-contact').value = '';
+  document.getElementById('order-note').value = '';
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+// ===== 报名功能 =====
+let regType = '';
+function openRegister(type) {
+  regType = type;
+  document.getElementById('register-modal-title').textContent = type + '选手 报名';
+  document.getElementById('register-modal').style.display = 'flex';
+}
+
+function submitRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const gameId = document.getElementById('reg-game-id').value.trim();
+  const contact = document.getElementById('reg-contact').value.trim();
+  if (!name || !gameId || !contact) {
+    showToast('请填写完整报名信息', 'error'); return;
+  }
+  showToast('报名成功！请支付20元报名费，客服将尽快审核 📋', 'success');
+  closeModal('register-modal');
+  ['reg-name','reg-game-id','reg-contact','reg-skill'].forEach(id => document.getElementById(id).value = '');
+}
+
+// ===== 投诉功能 =====
+function submitComplaint() {
+  const type = document.getElementById('complaint-type').value;
+  const desc = document.getElementById('complaint-desc').value.trim();
+  const contact = document.getElementById('complaint-contact').value.trim();
+  if (!type) { showToast('请选择投诉类型', 'error'); return; }
+  if (!desc) { showToast('请填写投诉描述', 'error'); return; }
+  if (!contact) { showToast('请填写联系方式', 'error'); return; }
+  showToast('投诉已提交，我们将尽快处理 🙏', 'success');
+  ['complaint-type','complaint-order','complaint-contact','complaint-desc'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el.tagName === 'SELECT') el.selectedIndex = 0; else el.value = '';
+  });
+}
+
+// ===== Toast =====
+function showToast(msg, type) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; }, 2000);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// 关闭弹窗（点击背景）
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.style.display = 'none'; });
+});
+</script>
+
+</body>
+</html>
